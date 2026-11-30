@@ -1,5 +1,11 @@
 FROM ubuntu:22.04
 
+# Need latest git for worktree support
+RUN apt update \
+    && apt upgrade -y \
+    && apt install -y software-properties-common \
+    && add-apt-repository -y ppa:git-core/ppa
+
 # Apt update and install packages:
 # - bubblewrap and socat for sandboxing
 # - curl to download installer
@@ -48,4 +54,4 @@ CMD ["claude", "--permission-mode", "auto"]
 # #Copy managed settings into ~/podman/claude-code directory
 
 # Running container:
-# podman run -it --rm --userns keep-id:uid=1000,gid=1000 --volume "$(pwd)":/workspace:rw,Z --volume "$(pwd)/.git":/workspace/.git:ro --volume coding-agent-home:/home/coag/.claude:rw,z --volume ~/podman/claude.json:/home/coag/.claude.json:rw,z --volume ~/podman/claude-code/:/etc/claude-code:ro --volume nix-store:/nix:rw,z --cap-drop=ALL --security-opt no-new-privileges localhost/coding-agent:latest
+# podman run -it --rm --userns keep-id:uid=1000,gid=1000 --volume "$(pwd)":"/workspace/$(basename $(pwd))":rw,Z --volume "$(pwd)/../git":/workspace/git:ro --volume coding-agent-home:/home/coag/.claude:rw,z --volume ~/podman/claude.json:/home/coag/.claude.json:rw,z --volume ~/podman/claude-code/:/etc/claude-code:ro --volume nix-store:/nix:rw,z --cap-drop=ALL --security-opt no-new-privileges localhost/coding-agent:latest
